@@ -51,7 +51,9 @@ PRODUCT_PACKAGES += \
     init.recovery.qcom.rc
 
 # Overlays
-PRODUCT_PACKAGES += NcmTetheringOverlay
+PRODUCT_PACKAGES += \
+    NcmTetheringOverlay \
+    WifiResCommon
 
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
