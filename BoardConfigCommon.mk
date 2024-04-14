@@ -120,3 +120,7 @@ BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE    := true
 TARGET_RECOVERY_PIXEL_FORMAT                := RGBX_8888
 TARGET_RECOVERY_FSTAB                       := $(COMMON_PATH)/rootdir/etc/fstab.qcom
 TARGET_USERIMAGES_USE_F2FS                  := true
+
+# VINTF
+DEVICE_MANIFEST_SKUS            := pineapple
+DEVICE_MANIFEST_PINEAPPLE_FILES := $(COMMON_PATH)/configs/vintf/manifest_pineapple.xml
