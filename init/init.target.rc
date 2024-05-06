@@ -96,8 +96,8 @@ on fs
     restorecon_recursive /mnt/rescue
     chmod 0666 /dev/xlog
 
-on property:ro.boot.product.vendor.sku=kalama
-    setprop ro.soc.model kalama
+on property:ro.boot.product.vendor.sku=pineappple
+    setprop ro.soc.model pineappple
 
 on post-fs
     # set RLIMIT_MEMLOCK to 64MB
