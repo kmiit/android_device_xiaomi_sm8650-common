@@ -1,3 +1,4 @@
+
 # Copyright (c) 2019-2021, The Linux Foundation. All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -60,14 +61,17 @@
 # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import /vendor/etc/init/hw/init.qti.kernel.rc
-import /vendor/etc/init/hw/init.mi_thermald.rc
 import /vendor/etc/init/hw/init.batterysecret.rc
-import /vendor/etc/init/init.charge_logger.rc
+import /vendor/etc/init/hw/init.charge_logger.rc
+import /vendor/etc/init/hw/init.mi_thermald.rc
+import /vendor/etc/init/hw/init.mi_ambient.rc
 
 on early-init
     write /proc/sys/kernel/printk_devkmsg ratelimited
     export MEMTAG_OPTIONS off
     export ADSP_LIBRARY_PATH /odm/lib/rfsa/adsp;/vendor/lib/rfsa/adsp/;/system/lib/rfsa/adsp;/system/vendor/lib/rfsa/adsp;/dsp
+    # set tcp_mtu_probing to 1
+    write /proc/sys/net/ipv4/tcp_mtu_probing 1
 
 on init
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
@@ -75,10 +79,24 @@ on init
     chown system system /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     chmod 0660 /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     start logd
+    mkdir /dev/cpuctl/general
+    copy_per_line /dev/cpuctl/tasks /dev/cpuctl/general/tasks
+    chown system system /dev/cpuctl/general
+    chown system system /dev/cpuctl/general/tasks
+    chmod 0644 /dev/cpuctl/general/tasks
 
-     # Initial cpuctl
-    chmod 0666 /dev/cpuctl/background/cpu.shares
-    chmod 0666 /dev/cpuctl/top-app/cpu.shares
+# MIUI ADD: Performance_BoostFramework
+    mkdir /dev/cpuctl/misc
+    chown system system /dev/cpuctl/misc
+    chown system system /dev/cpuctl/misc/tasks
+    chown system system /dev/cpuctl/misc/cgroup.procs
+    chmod 0664 /dev/cpuctl/misc/cgroup.procs
+    chmod 0664 /dev/cpuctl/misc/tasks
+# END Performance_BoostFramework
+# MIUI ADD: Game_GameSmallWindow
+    mkdir /dev/cpuset/small-window
+    mkdir /dev/cpuctl/small-window
+# END Game_SmallWindow
 
 on early-fs
     start vold
@@ -89,22 +107,19 @@ on fs
     chown root system /mnt/vendor/persist
     chmod 0771 /mnt/vendor/persist
     restorecon_recursive /mnt/vendor/persist
+    mkdir /mnt/vendor/persist/secnvm 0770 system system
     mkdir /mnt/vendor/persist/data 0700 system system
     mkdir /dev/logfs 0771 system system
     mount vfat /dev/block/bootdevice/by-name/logfs /dev/logfs noatime umask=006,uid=1000,gid=1000
     mount ext4 /dev/block/bootdevice/by-name/rescue /mnt/rescue noatime
     restorecon_recursive /mnt/rescue
+    # add Audio_DataWhale
     chmod 0666 /dev/xlog
 
-on property:ro.boot.product.vendor.sku=pineappple
-    setprop ro.soc.model pineappple
-
 on post-fs
-    # set RLIMIT_MEMLOCK to 64MB
-    setrlimit 8 67108864 67108864
     #Execute virtualization manager
-    enable vendor.qvirtmgr
-    start  vendor.qvirtmgr
+    enable vendor.qvirtservice_rs
+    start  vendor.qvirtservice_rs
 
 on late-fs
     wait_for_prop hwservicemanager.ready true
@@ -150,8 +165,6 @@ on post-fs-data
     restorecon /sys/module/migt/parameters/mi_viptask
     chmod 0666 /sys/module/migt/parameters/mi_freq_enable
     restorecon /sys/module/migt/parameters/mi_freq_enable
-    chmod 0777 /sys/module/migt/parameters/abnormal_status
-    restorecon /sys/module/migt/parameters/abnormal_status
 
     chmod 0666 /dev/metis
     restorecon /dev/metis
@@ -211,21 +224,41 @@ on post-fs-data
     chmod 0666 /sys/module/metis/parameters/is_break_enable
     restorecon /sys/module/metis/parameters/is_break_enable
 
-    chmod 0662 /dev/miev
-    restorecon /dev/miev
+    chmod 0666 /dev/metis_link
+    restorecon /dev/metis_link
+    chmod 0666 /sys/module/metis/parameters/mi_lock_blocked_pid
+    restorecon /sys/module/metis/parameters/mi_lock_blocked_pid
 
-    chown system system /sys/module/perf_helper/mimd/mimdtrigger
+    chmod 0666 /sys/module/metis/parameters/stask_prefer_cluster
+    restorecon /sys/module/metis/parameters/stask_prefer_cluster
+    chmod 0666 /sys/module/metis/parameters/render_prefer_cluster
+    restorecon /sys/module/metis/parameters/render_prefer_cluster
+    chmod 0666 /sys/module/metis/parameters/vip_prefer_cluster
+    restorecon /sys/module/metis/parameters/vip_prefer_cluster
+    chmod 0666 /sys/module/metis/parameters/ip_prefer_cluster
+    restorecon /sys/module/metis/parameters/ip_prefer_cluster
+    chmod 0666 /sys/module/metis/parameters/force_forbidden_walt_lb
+    restorecon /sys/module/metis/parameters/force_forbidden_walt_lb
+    chmod 0666 /sys/module/metis/parameters/force_viptask_select_rq
+    restorecon /sys/module/metis/parameters/force_viptask_select_rq
+    chmod 0666 /sys/module/metis/parameters/force_cluster_sched_enable
+    restorecon /sys/module/metis/parameters/force_cluster_sched_enable
 
     mkdir /vendor/data/tombstones 0771 system system
-    mkdir /data/vendor/thermal 0771 root system
-    mkdir /data/vendor/thermal/config 0771 root system
+    # add wlan log output path
+    mkdir /data/vendor/wlan_logs 0777 root shell
     mkdir /data/vendor/mac_addr 0770 system wifi
     mkdir /mnt/vendor/persist/kiwi_v2 0770 system wifi
-    mkdir /data/vendor/wlan_logs 0777 root shell
+    #enable poweroff log clean
+    setprop persist.sys.offlinelog.poweroff_charger_log clean
+
     # Enable WLAN cold boot calibration
     write /sys/kernel/cnss/fs_ready 1
     chmod 0660 /dev/ir_spi
     chown system system /dev/ir_spi
+
+    mkdir /data/vendor/thermal 0771 root system
+    mkdir /data/vendor/thermal/config 0771 root system
 
     # add torch node for cit && mmi
     chown system system /sys/class/leds/led:torch_0/brightness
@@ -253,7 +286,7 @@ on post-fs-data
     chmod 0664 /sys/class/leds/led:flash_0/brightness
     chmod 0664 /sys/class/leds/led:flash_1/brightness
     chmod 0664 /sys/class/leds/led:flash_2/brightness
-    chmod 0664 /sys/class/leds/led:flash_3/brightnesssss
+    chmod 0664 /sys/class/leds/led:flash_3/brightness
     chmod 0664 /sys/class/leds/led:switch_0/brightness
     chmod 0664 /sys/class/leds/led:switch_1/brightness
     chmod 0664 /sys/class/leds/led:switch_2/brightness
@@ -267,19 +300,16 @@ on post-fs-data
     #QCC mode configuration
     setprop vendor.qti.qcc.oper.mode 3
 
+    chmod 0662 /dev/miev
+    restorecon /dev/miev
+# MIUI ADD: Performance_BoostFramework
+    chown system system /sys/module/perf_helper/mimd/mimdtrigger
+# END Performance_BoostFramework
+
 on early-boot
-    start vendor.sensors
-    #Enable WLAN SSR recovery
-    write /sys/kernel/cnss/recovery 3
+    verity_update_state
 
 on boot
-    chown system system /sys/class/thermal/thermal_message/sconfig
-    chown system system /sys/class/thermal/thermal_message/balance_mode
-    chown cameraserver cameraserver /sys/class/thermal/thermal_message/torch_real_level
-    chown cameraserver cameraserver /sys/class/thermal/thermal_message/flash_state
-    chown system system /sys/class/thermal/thermal_message/charger_temp
-    chown system system /sys/class/thermal/thermal_message/board_sensor_temp_comp
-    chown system system /sys/class/thermal/thermal_message/cpu_nolimit_temp
     write /dev/cpuset/audio-app/cpus 0-7
     # Add a cpuset for the camera daemon
     # We want all cores for camera
@@ -296,9 +326,8 @@ on boot
     chown system /sys/devices/system/cpu/hyp_core_ctl/enable
     chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
 
-    # Control small-window through joyose
-    mkdir /dev/cpuset/small-window
-    mkdir /dev/cpuctl/small-window
+    # Create persist for camera calibration data
+    mkdir /mnt/vendor/persist/camera 0755 system cameraserver
 
     # Display feature sysfs node
     chown system system /sys/class/mi_display/disp-DSI-0/disp_param
@@ -318,51 +347,48 @@ on boot
     chown system system /sys/class/mi_display/disp-DSI-0/max_brightness_clone
     chmod 0664 /sys/class/mi_display/disp-DSI-0/max_brightness_clone
 
-    # Display feature sysfs node for penel1
+    # Display feature sysfs node for panel1
     chown system system /sys/class/mi_display/disp-DSI-1/brightness_clone
     chmod 0664 /sys/class/mi_display/disp-DSI-1/brightness_clone
     chown system system /sys/class/mi_display/disp-DSI-1/max_brightness_clone
     chmod 0664 /sys/class/mi_display/disp-DSI-1/max_brightness_clone
 
-    # Create persist for camera calibration data
-    mkdir /mnt/vendor/persist/camera 0755 system cameraserver
+    #MIUI ADD:Thermal_NodeReq
+    chown system system /sys/class/thermal/thermal_message/sconfig
+    chown system system /sys/class/thermal/thermal_message/balance_mode
+    chown cameraserver cameraserver /sys/class/thermal/thermal_message/torch_real_level
+    chown cameraserver cameraserver /sys/class/thermal/thermal_message/flash_state
+    chown system system /sys/class/thermal/thermal_message/charger_temp
+    chown system system /sys/class/thermal/power_save/powersave_mode
+    chown system system /sys/class/thermal/power_save/power_level
+    chown system system /sys/class/thermal/thermal_message/board_sensor_temp_comp
+    chown system system /sys/class/thermal/thermal_message/cpu_nolimit_temp
+    #END Thermal_NodeReq
 
-    # perfservice access for kswapd control
-    mkdir /dev/cpuset/kswapd
-    write /dev/cpuset/kswapd/cpus 0-7
-    write /dev/cpuset/kswapd/mems 0
-    chown system system /dev/cpuset/kswapd
-    chown system system /dev/cpuset/kswapd/tasks
-    chown system system /dev/cpuset/kswapd/cgroup.procs
-    chown system system /dev/cpuset/kswapd/cpus
-    chmod 0664 /dev/cpuset/kswapd/tasks
-    chmod 0664 /dev/cpuset/kswapd/cgroup.procs
-    chmod 0664 /dev/cpuset/kswapd/cpus
-    mkdir /dev/cpuctl/misc
-    chown system system /dev/cpuctl/misc
-    chown system system /dev/cpuctl/misc/tasks
-    chown system system /dev/cpuctl/misc/cgroup.procs
-    chmod 0664 /dev/cpuctl/misc/cgroup.procs
-    chmod 0664 /dev/cpuctl/misc/tasks
-    chown system system /proc/kswapd_c
-
-on property:vendor.display.lcd_density=560
-   setprop dalvik.vm.heapgrowthlimit 256m
-
-on property:vendor.display.lcd_density=640
-   setprop dalvik.vm.heapgrowthlimit 512m
+    #MIUI ADD: Memory_CLD
+    #ufscld functions permission
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/auto_hibern8_enable
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/block_suspend
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/cld_operation_status
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/debug
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/frag_level
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/trigger
+    chown root system /sys/devices/platform/soc/1d84000.ufshc/ufscld/trigger_interval
+    chmod 664 /sys/devices/platform/soc/1d84000.ufshc/ufscld/trigger
+    #END Memory_CLD
 
 on init && property:ro.boot.mode=charger
     wait_for_prop vendor.all.modules.ready 1
     mount_all /vendor/etc/charger_fw_fstab.qti --early
+    start vendor.pd_mapper
     wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
 
 on charger
     start vendor.power_off_alarm
     write /sys/kernel/cnss/charger_mode 1
-    write /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled n
     chown system system /sys/class/backlight/panel0-backlight/brightness
+    write /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled n
     write /sys/bus/platform/devices/1d84000.ufshc/clkscale_enable 1
     write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 5000
     write /sys/bus/platform/devices/1d84000.ufshc/clkgate_enable 1
@@ -408,6 +434,12 @@ on property:sys.shutdown.requested=*
     write /sys/kernel/qcom_rproc/shutdown_in_progress 1
     stop vendor.per_proxy
 
+# enable root version wlan log
+on property:ro.debuggable=1
+    start vendor.cnss_diag
+    start vendor.tcpdump
+
+# add persist prop for tcpdump and cnss_diag
 #on property:vold.decrypt=trigger_restart_framework
 #   start vendor.cnss_diag
 
@@ -442,10 +474,8 @@ service fatal_err_check /vendor/bin/check_fatal_err.sh
 
 on property:vendor.bluetooth.startwdsdaemon=true
     start vendor.bt_wdsdaemon
-
 on property:vendor.bluetooth.startwdsdaemon=false
     stop vendor.bt_wdsdaemon
-
 service vendor.bt_wdsdaemon /system/vendor/bin/wdsdaemon -su
     class late_start
     user root
@@ -453,14 +483,16 @@ service vendor.bt_wdsdaemon /system/vendor/bin/wdsdaemon -su
     disabled
     oneshot
 
+#Enable WLAN SSR recovery
+on property:persist.vendor.ssr.wifi=ALL_ENABLE
+    write /sys/kernel/cnss/recovery 3
+
+#Disable WLAN SSR recovery
+on property:persist.vendor.ssr.wifi=ALL_DISABLE
+    write /sys/kernel/cnss/recovery 0
+
 #on property:sys.user.0.ce_available=true
 #    start vendor.tcpdump
-
-on property:persist.vendor.tcpdump.enable=true
-    start vendor.tcpdump
-
-on property:persist.vendor.tcpdump.enable=false
-    stop vendor.tcpdump
 
 on property:vendor.hardware.wlan.runtcpdump=stop
      stop vendor.tcpdump
@@ -468,15 +500,27 @@ on property:vendor.hardware.wlan.runtcpdump=stop
 on property:vendor.hardware.wlan.runtcpdump=start && property:persist.vendor.tcpdump.enable=true
      start vendor.tcpdump
 
-on property:persist.sys.cota.carrier=OR
-    stop vendor.tcpdump
-
 on property:vendor.hardware.wlan.runsniffer=stop
      stop vendor.sniffer
 
 on property:vendor.hardware.wlan.runsniffer=start
      start vendor.sniffer
 
+on property:vendor.hardware.wlan.runsniffer.circular=stop
+    stop vendor.sniffer.circular
+
+on property:vendor.hardware.wlan.runsniffer.circular=start
+    start vendor.sniffer.circular
+
+service ufs_ffu_service /vendor/bin/sh /vendor/bin/ufs_ffu.sh
+    class core
+    user root
+    oneshot
+
+on property:sys.boot_completed=1
+    start ufs_ffu_service
+
+# add sniffer and tcpdump output
 service vendor.tcpdump /vendor/bin/tcpdump -i any -W 3 -C 5 -s 134 -w /data/vendor/wlan_logs/tcpdump.pcap -Z system
     class main
     user root
@@ -491,34 +535,27 @@ service vendor.sniffer /vendor/bin/tcpdump -i wlan0 -w /data/vendor/wlan_logs/sn
     disabled
     oneshot
 
-# Sync attribute volume between system and vendor
-on property:sys.volume.stream.music.device.speaker=*
-    setprop vendor.volume.stream.music.device.speaker ${sys.volume.stream.music.device.speaker}
+service vendor.sniffer.circular /vendor/bin/tcpdump -i wlan0 -W 3 -C 300 -w /data/vendor/wlan_logs/sniffer.pcap -Z system
+    class main
+    user root
+    group root wifi
+    disabled
+    oneshot
 
-on property:sys.volume.stream.music.device.usb.headset=*
-    setprop vendor.volume.stream.music.device.usb.headset ${sys.volume.stream.music.device.usb.headset}
+# add persist prop for tcpdump and cnss_diag
+on property:persist.vendor.tcpdump.enable=true
+    start vendor.tcpdump
 
-on property:sys.volume.stream.music.device.wired.headset=*
-    setprop vendor.volume.stream.music.device.wired.headset ${sys.volume.stream.music.device.wired.headset}
+on property:persist.vendor.tcpdump.enable=false
+    stop vendor.tcpdump
+service fan_control_turn_on /vendor/bin/fan_service 1
+    class late_start
+    user root
+    disabled
+    oneshot
 
-on property:sys.volume.stream.music.device.wired.headphone=*
-    setprop vendor.volume.stream.music.device.wired.headphone ${sys.volume.stream.music.device.wired.headphone}
-
-on property:sys.volume.stream.music.device.bluetooth=*
-    setprop vendor.volume.stream.music.device.bluetooth ${sys.volume.stream.music.device.bluetooth}
-
-on property:sys.volume.stream.bluetoothsco=*
-    setprop vendor.volume.stream.bluetoothsco ${sys.volume.stream.bluetoothsco}
-
-# Sync headtrack status between system and vendor
-on property:sys.spatial.headtrack=*
-    setprop vendor.spatial.headtrack ${sys.spatial.headtrack}
-
-on property:ro.boot.ramdump=enable
-    mkdir /mnt/ramdump 0755 system system
-    mount vfat /dev/block/bootdevice/by-name/ramdump /mnt/ramdump ro noatime uid=1000,gid=1000,umask=022
-    restorecon_recursive /mnt/ramdump
-
-#for cts-on-gsi test
-on boot && property:ro.product.system.manufacturer=Android
-    setprop debug.sf.set_idle_timer_ms 0
+service fan_control_turn_off /vendor/bin/fan_service 0
+    class late_start
+    user root
+    disabled
+    oneshot

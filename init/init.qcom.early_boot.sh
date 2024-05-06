@@ -73,14 +73,17 @@ function set_density_by_fb() {
     #put default density based on width
     if [ -z $fb_width ]; then
         case "$project" in
-            "fuxi")
-            setprop vendor.display.lcd_density 440
+            "houji")
+            setprop vendor.display.lcd_density 480
             ;;
-            "nuwa")
+            "shennong")
             setprop vendor.display.lcd_density 560
             ;;
-            "socrates")
+            "manet")
             setprop vendor.display.lcd_density 560
+            ;;
+            "ruyi")
+            setprop vendor.display.lcd_density 520
             ;;
             *)
             setprop vendor.display.lcd_density 440
@@ -101,8 +104,11 @@ function set_density_by_fb() {
             setprop vendor.display.lcd_density 160
         fi
         case "$project" in
-            "fuxi")
-            setprop vendor.display.lcd_density 440
+            "houji")
+            setprop vendor.display.lcd_density 480
+            ;;
+            "ruyi")
+            setprop vendor.display.lcd_density 520
             ;;
         esac
     fi
