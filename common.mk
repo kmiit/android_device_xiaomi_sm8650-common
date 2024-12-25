@@ -50,6 +50,9 @@ PRODUCT_PACKAGES += \
     fstab.qcom.vendor_ramdisk \
     init.recovery.qcom.rc
 
+# Overlays
+PRODUCT_PACKAGES += NcmTetheringOverlay
+
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
