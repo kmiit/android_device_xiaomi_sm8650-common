@@ -5,3 +5,16 @@
 
 soong_namespace {
 }
+
+install_symlink {
+    name: "rfs_msm_mpss_readonly_mbnconfig_symlink",
+    vendor: true,
+    installed_location: "rfs/msm/mpss/readonly/mbnconfig",
+    symlink_target: "/data/vendor/mbnconfig",
+}
+
+mkdir {
+    name: "vendor_modem_firmware_mountpoint",
+    dir: "modem_firmware",
+    vendor: true,
+}
