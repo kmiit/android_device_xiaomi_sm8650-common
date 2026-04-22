@@ -59,6 +59,9 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
+# QSPA
+PRODUCT_PACKAGES += vendor.qti.qspa-service
+
 # Shipping API
 BOARD_SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := 34
