@@ -86,6 +86,9 @@ SYSTEM_KERNEL_MODULES                               := $(BOARD_SYSTEM_KERNEL_MOD
 # Filesystem
 TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/configs/config.fs
 
+# Filesystem
+TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/configs/config.fs
+
 # Metadata
 BOARD_USES_METADATA_PARTITION := true
 
