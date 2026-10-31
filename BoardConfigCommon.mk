@@ -28,8 +28,25 @@ TARGET_CPU_ABI              := arm64-v8a
 TARGET_CPU_VARIANT          := generic
 TARGET_CPU_VARIANT_RUNTIME  := kryo300
 
+# Boot/Init boot
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_INIT_BOOT_HEADER_VERSION := 4
+BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
+
+BOARD_BOOTCONFIG := \
+    androidboot.hardware=qcom \
+    androidboot.load_modules_parallel=true \
+    androidboot.usbcontroller=a600000.dwc3
+
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := pineapple
+
+# Dtb/Dtbo
+BOARD_INCLUDE_DTB_IN_BOOTIMG        := true
+BOARD_USES_GENERIC_KERNEL_IMAGE     := true
+BOARD_USES_QCOM_MERGE_DTBS_SCRIPT   := true
+TARGET_NEEDS_DTBOIMAGE              := true
 
 # Kernel
 BOARD_KERNEL_BASE       := 0x0
@@ -74,6 +91,8 @@ TARGET_KERNEL_EXT_MODULES       := \
     qcom/opensource/bt-kernel \
     qcom/opensource/spu-kernel \
     qcom/opensource/mm-sys-kernel/ubwcp \
+    qcom/opensource/fingerprint \
+    qcom/opensource/touch-drivers \
     nxp/opensource/driver
 
 BOARD_SYSTEM_KERNEL_MODULES_LOAD                    := $(strip $(shell cat $(COMMON_PATH)/configs/modules.load.system_dlkm))
@@ -82,9 +101,6 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD            := $(strip $(shell cat $(COM
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD   := $(strip $(shell cat $(COMMON_PATH)/configs/modules.load.recovery))
 BOOT_KERNEL_MODULES                                 := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
 SYSTEM_KERNEL_MODULES                               := $(BOARD_SYSTEM_KERNEL_MODULES_LOAD)
-
-# Filesystem
-TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/configs/config.fs
 
 # Filesystem
 TARGET_FS_CONFIG_GEN := $(COMMON_PATH)/configs/config.fs
