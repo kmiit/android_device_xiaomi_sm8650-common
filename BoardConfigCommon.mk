@@ -138,5 +138,9 @@ TARGET_RECOVERY_FSTAB                       := $(COMMON_PATH)/rootdir/etc/fstab.
 TARGET_USERIMAGES_USE_F2FS                  := true
 
 # VINTF
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
+    hardware/xiaomi/vintf/xiaomi_framework_compatibility_matrix.xml
 DEVICE_MANIFEST_SKUS            := pineapple
 DEVICE_MANIFEST_PINEAPPLE_FILES := $(COMMON_PATH)/configs/vintf/manifest_pineapple.xml
+DEVICE_MATRIX_FILE              := hardware/qcom-caf/common/compatibility_matrix_aidl.xml
