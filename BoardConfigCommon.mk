@@ -131,6 +131,12 @@ BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE      := ext4
 BOARD_USES_QCOM_HARDWARE    := true
 TARGET_BOARD_PLATFORM       := pineapple
 
+# Properties
+TARGET_ODM_PROP         += $(COMMON_PATH)/configs/properties/odm.prop
+TARGET_PRODUCT_PROP     += $(COMMON_PATH)/configs/properties/product.prop
+TARGET_SYSTEM_EXT_PROP  += $(COMMON_PATH)/configs/properties/system_ext.prop
+TARGET_VENDOR_PROP      += $(COMMON_PATH)/configs/properties/vendor.prop
+
 # Recovery
 BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE    := true
 TARGET_RECOVERY_PIXEL_FORMAT                := RGBX_8888
