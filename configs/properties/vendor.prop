@@ -4,3 +4,6 @@ ro.virtual_ab.compression.threads=true
 # USB
 vendor.usb.controller=a600000.dwc3
 vendor.usb.use_gadget_hal=1
+
+# WiFi
+wifi.aware.interface=wifi-aware0
