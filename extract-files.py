@@ -9,6 +9,7 @@ from extract_utils.fixups_blob import (
     blob_fixups_user_type,
 )
 from extract_utils.fixups_lib import (
+    lib_fixup_vendorcompat,
     lib_fixups,
 )
 from extract_utils.main import (
@@ -18,6 +19,15 @@ from extract_utils.main import (
 
 namespace_imports = [
 ]
+
+lib_fixups = {
+    **lib_fixups,
+    (
+        'vendor.qti.ImsRtpService-V1-ndk',
+        'vendor.qti.imsrtpservice@3.0',
+        'vendor.qti.imsrtpservice@3.1',
+    ): lib_fixup_vendorcompat,
+}
 
 blob_fixups: blob_fixups_user_type = {
     (
