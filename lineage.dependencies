@@ -1,18 +1,18 @@
 [
   {
     "repository": "android_hardware_xiaomi",
-    "target_path": "hardwaer/xiaomi",
+    "target_path": "hardware/xiaomi"
   },
   {
     "repository": "kmiit/android_kernel_xiaomi_sm8650",
-    "target_path": "kernel/xiaomi/sm8650",
+    "target_path": "kernel/xiaomi/sm8650"
   },
   {
     "repository": "kmiit/android_kernel_xiaomi_sm8650-devicetrees",
-    "target_path": "kernel/xiaomi/sm8650-devicetrees",
+    "target_path": "kernel/xiaomi/sm8650-devicetrees"
   },
   {
     "repository": "kmiit/android_kernel_xiaomi_sm8650-modules",
-    "target_path": "kernel/xiaomi/sm8650-modules",
-  },
+    "target_path": "kernel/xiaomi/sm8650-modules"
+  }
 ]
