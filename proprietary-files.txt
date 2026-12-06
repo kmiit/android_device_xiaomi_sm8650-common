@@ -336,7 +336,7 @@ vendor/lib64/libsys_info_cache.so
 vendor/lib64/libwifiobserver.so
 vendor/lib64/libxtadapter.so
 vendor/lib64/vendor.qti.gnss-V6-ndk.so
-odm/etc/vintf/manifest/gnss-default.xml
+odm/etc/vintf/manifest/gnss-default.xml:odm/etc/vintf/manifest/gnss-default-xiaomi.xml
 
 # HDCP
 vendor/bin/hdcp1prov
@@ -460,6 +460,8 @@ vendor/bin/init.qcom.early_boot.sh
 vendor/bin/init.qcom.post_boot.sh
 vendor/bin/init.qcom.sh
 vendor/etc/init/hw/init.qcom.rc
+vendor/etc/init/hw/init.target.rc
+vendor/etc/ueventd.rc;MODULE=ueventd-xiaomi-vendor.rc
 
 # Kernel
 vendor/bin/init.kernel.post_boot-pineapple_2_3_1_1.sh
@@ -494,11 +496,13 @@ vendor/lib64/vendor.qti.hardware.limits@1.1.so
 vendor/lib64/vendor.qti.hardware.limits@1.2.so
 
 # Listen
+vendor/lib64/libtensorflowlite_c.so:vendor/lib64/libtensorflowlite_c_vendor.so;FIX_SONAME
 vendor/lib64/libeai_fixed.so
 vendor/lib64/libeai_float.so
 vendor/lib64/liblistensoundmodel2vendor.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0-impl.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0.so
+vendor/lib64/libVoiceSdk.so
 
 # Mlipay
 odm/bin/fidoca
@@ -607,7 +611,7 @@ vendor/lib64/vendor.qti.hardware.iop@2.0.so
 vendor/bin/pm-proxy
 vendor/bin/pm-service
 vendor/bin/pm_ioctl_app
-vendor/lib64/libPeripheralStateUtils.so
+vendor/lib64/libPeripheralStateUtils.so;MODULE_SUFFIX=-xiaomi
 vendor/lib64/libperipheral_client.so
 vendor/lib64/libspcom.so
 
@@ -623,10 +627,6 @@ vendor/lib64/vendor.qti.hardware.alarm-V1-ndk.so
 vendor/bin/poweropt-service
 vendor/etc/init/poweropt-service.rc
 vendor/lib64/libpowercore.so
-
-# Protobuf
-vendor/lib64/libprotobuf-cpp-full-21.7.so
-vendor/lib64/libprotobuf-cpp-lite-21.7.so
 
 # QCC
 vendor/bin/qcc-vendor
@@ -1001,6 +1001,8 @@ vendor/app/TrustZoneAccessService/TrustZoneAccessService.apk
 vendor/lib64/libubwcp.so
 vendor/lib64/libvideooptfeature.so
 vendor/lib64/libvideotxr.so
+vendor/lib64/libxlog.so
+vendor/lib64/qti.video.utils.videobufferlayout.so
 
 # VPP
 vendor/bin/hw/qconfigservice
@@ -1081,3 +1083,16 @@ vendor/lib64/vendor.qti.hardware.wifidisplaysessionl@1.0-halimpl.so
 
 # Xiaomi MAC address
 vendor/bin/nv_mac
+
+# Sensors
+vendor/lib64/libqsh.so
+vendor/lib64/libsensorslog.so
+vendor/lib64/libsns_direct_channel_stub.so
+vendor/lib64/libsnsapi.so
+vendor/lib64/libsnsdiaglog.so
+vendor/lib64/libsnsutils.so
+vendor/lib64/sensors.qsh.so
+
+# Audio
+vendor/lib64/libmisight.so
+vendor/lib64/libpal_net_if.so

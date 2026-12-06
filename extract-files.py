@@ -18,10 +18,16 @@ from extract_utils.main import (
 )
 
 namespace_imports = [
+    'hardware/qcom-caf/sm8650',
+    'hardware/qcom-caf/wlan',
+    'hardware/xiaomi/interfaces/aidl/sm8650/common',
+    'vendor/qcom/opensource/commonsys-intf/display',
+    'vendor/qcom/opensource/dataservices',
 ]
 
 lib_fixups = {
     **lib_fixups,
+    'libPeripheralStateUtils': lambda lib, *args: f'{lib}-xiaomi',
     (
         'vendor.qti.ImsRtpService-V1-ndk',
         'vendor.qti.imsrtpservice@3.0',
@@ -30,9 +36,19 @@ lib_fixups = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/init/hw/init.target.rc': blob_fixup()
+        .regex_replace(r'(?m)^import /vendor/etc/init/hw/init\.charge_logger\.rc\n', '')
+        .regex_replace(r'(?m)^import /odm/etc/init/hw/init\.mi_ambient\.rc\n', ''),
+    (
+        'vendor/lib64/libVoiceSdk.so',
+        'vendor/lib64/liblistensoundmodel2vendor.so',
+    ): blob_fixup()
+        .replace_needed('libtensorflowlite_c.so', 'libtensorflowlite_c_vendor.so'),
     (
         'vendor/bin/qcc-vendor',
+        'vendor/bin/qms',
         'vendor/bin/xtra-daemon',
+        'vendor/lib64/libcne.so',
         'vendor/lib64/libqcc_sdk.so',
     ): blob_fixup()
         .add_needed('libbinder_shim.so'),

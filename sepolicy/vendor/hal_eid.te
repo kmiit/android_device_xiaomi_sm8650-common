@@ -1,0 +1,14 @@
+type vendor_hal_eid_default, domain;
+type vendor_hal_eid_default_exec, exec_type, file_type, vendor_file_type;
+type vendor_hal_eid_service, service_manager_type;
+
+type hal_eid_default, domain;
+type hal_eid_default_exec, exec_type, file_type, vendor_file_type;
+
+allow hal_eid_default tee_device:chr_file rw_file_perms;
+
+add_service(hal_eid_default, vendor_hal_eid_service)
+
+binder_call(hal_eid_default, servicemanager)
+
+init_daemon_domain(hal_eid_default)

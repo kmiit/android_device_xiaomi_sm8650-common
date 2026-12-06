@@ -1,0 +1,9 @@
+persist.vendor.EnableP3ColorSpace               u:object_r:vendor_camera_p3enable_prop:s0
+vendor.camera.sensor.                           u:object_r:vendor_camera_sensor_prop:s0
+persist.vendor.max.brightness                   u:object_r:vendor_displayfeature_prop:s0
+vendor.sys.thermal.                             u:object_r:vendor_thermal_normal_prop:s0
+persist.vendor.sys.pay.fido                     u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.fido2                    u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.ifaa                     u:object_r:vendor_payment_security_prop:s0
+vendor.sys.feature_state                        u:object_r:vendor_payment_security_prop:s0
+vendor.sys.rpmb_state                           u:object_r:vendor_payment_security_prop:s0
